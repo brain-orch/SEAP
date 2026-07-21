@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.SEAP/
+.omo/
+.projectmem/
+*.log
+*.tmp
+.env
+.env.*
