@@ -80,7 +80,7 @@ describe('initWorkspace + initRegistry integration', () => {
     const parsed = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
     expect(parsed.version).toBe('1.0');
     expect(parsed.updatedAt).toBeTruthy();
-    expect(Object.keys(parsed.agents)).toHaveLength(17);
+    expect(Object.keys(parsed.agents)).toHaveLength(19);
 
     // Each agent card file
     const agentNames = ['odin', 'heimdall', 'cerberus', 'daedalus', 'cyclops', 'talos', 'griffin'];
@@ -117,14 +117,14 @@ describe('initWorkspace + initRegistry integration', () => {
     expect(fs.existsSync(paths2.tasks)).toBe(true);
     expect(fs.existsSync(paths2.evidence)).toBe(true);
 
-    // Agent count still 7
-    expect(Object.keys(index2.agents)).toHaveLength(17);
+    // Agent count still 19
+    expect(Object.keys(index2.agents)).toHaveLength(19);
 
     // Registry JSON is valid
     const indexPath = path.join(paths2.root, 'agent-registry.json');
     const reloaded = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
     expect(reloaded.version).toBe('1.0');
-    expect(Object.keys(reloaded.agents)).toHaveLength(17);
+    expect(Object.keys(reloaded.agents)).toHaveLength(19);
   });
 
   it('odin.card.json is accessible at expected path', () => {

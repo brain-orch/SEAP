@@ -14,6 +14,10 @@ import type { AgentId, MessageType } from '../types/index.js';
 
 const VALID_AGENT_IDS: ReadonlySet<string> = new Set([
   'Odin', 'Heimdall', 'Cerberus', 'Daedalus', 'Cyclops', 'Talos', 'Griffin',
+  'Janus', 'Mimir', 'Echo', 'Hermes',
+  'Hecate', 'Apollo', 'Morpheus', 'Nemesis', 'Vulcan', 'Phoenix',
+  'Iris', 'Themis', 'Tyr', 'Merlin',
+  'Chronos', 'Selene',
 ]);
 
 const VALID_MESSAGE_TYPES: ReadonlySet<string> = new Set([

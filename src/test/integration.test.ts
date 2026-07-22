@@ -4,6 +4,12 @@ import * as path from 'node:path';
 import * as os from 'node:os';
 import { main } from '../cli/odin.js';
 import { resetRegistry } from '../core/agent-registry.js';
+import { initWorkspace } from '../core/workspace.js';
+import type { WorkspacePaths } from '../core/workspace.js';
+import {
+  scheduleTask, enqueueTask, getQueueStatus, processQueue,
+} from '../core/chronos.js';
+import { createRuntime } from '../core/agent-runtime.js';
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -136,6 +142,75 @@ describe('Integration: CodeGraph scan pipeline', () => {
     },
     30000,
   );
+
+  // ── Integration: Chronos + Agent Runtime ──────────────────────────
+
+  describe('Chronos + agent-runtime integration', () => {
+    let itmp: string;
+    let iws: WorkspacePaths;
+
+    beforeEach(() => {
+      itmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seap-int-chronos-'));
+      iws = initWorkspace(itmp);
+    });
+
+    afterEach(() => {
+      try { fs.rmSync(itmp, { recursive: true, force: true }); } catch { /* ok */ }
+    });
+
+    it('end-to-end: schedule, enqueue, process through runtime', async () => {
+      // 1. Schedule a task
+      scheduleTask(iws, 'int-schedule-1', new Date(0).toISOString(), 'Integration schedule');
+      let status = getQueueStatus(iws);
+      expect(status.totalQueued).toBe(0);
+
+      // 2. Enqueue a task
+      enqueueTask(iws, 'int-queue-1', 'Integration queue');
+      status = getQueueStatus(iws);
+      expect(status.totalQueued).toBe(1);
+
+      // 3. Process through agent-runtime
+      const runtime = createRuntime(iws);
+      const msg = {
+        message_id: 'int-msg-001',
+        task_id: 'int-task-001',
+        type: 'coding-task' as const,
+        from: 'Odin' as const,
+        to: 'Chronos' as const,
+        priority: 'MEDIUM' as const,
+        payload: { instruction: 'process' },
+        timestamp: new Date().toISOString(),
+      };
+      const result = await runtime.process(msg, iws);
+      expect(result.success).toBe(true);
+
+      // 4. Verify queue was processed
+      const dequeued = processQueue(iws);
+      expect(dequeued).toBeNull(); // nothing left
+    });
+
+    it('runtime dispatches to Chronos handler for schedule instruction', async () => {
+      const runtime = createRuntime(iws);
+      const msg = {
+        message_id: 'int-msg-002',
+        task_id: 'int-task-002',
+        type: 'coding-task' as const,
+        from: 'Odin' as const,
+        to: 'Chronos' as const,
+        priority: 'MEDIUM' as const,
+        payload: {
+          instruction: 'schedule',
+          task_id: 'int-schedule-2',
+          execute_at: new Date(Date.now() + 86400000).toISOString(),
+          objective: 'Integration schedule 2',
+        },
+        timestamp: new Date().toISOString(),
+      };
+      const result = await runtime.process(msg, iws);
+      expect(result.success).toBe(true);
+      expect(result.taskStatus).toBe('EXECUTING');
+    });
+  });
 
   // ── Test 2: search after scan ─────────────────────────────────────────
 

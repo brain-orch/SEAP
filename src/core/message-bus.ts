@@ -80,6 +80,9 @@ const VALID_AGENT_IDS: ReadonlySet<string> = new Set([
   'Themis',
   'Tyr',
   'Merlin',
+  // Platform agents (implemented modules, missing from type)
+  'Chronos',
+  'Selene',
 ]);
 
 const VALID_MESSAGE_TYPES: ReadonlySet<string> = new Set([

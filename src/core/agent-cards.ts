@@ -1,11 +1,11 @@
 import type { AgentCard } from './agent-registry.js';
 
 /**
- * Template data for the 21 agents in the SEAP Pantheon.
+ * Template data for the 23 agents in the SEAP Pantheon.
  * This array is the canonical source — initRegistry() writes each entry
  * as a JSON card file and builds the registry index from it.
  *
- * 7 primary agents + 14 secondary agents (10 new + JANUS/MIMIR/ECHO/HERMES
+ * 7 primary agents + 16 secondary agents (10 new + JANUS/MIMIR/ECHO/HERMES/CHRONOS/SELENE
  * which have separate module implementations).
  */
 export const PRIMARY_AGENTS: AgentCard[] = [
@@ -254,5 +254,34 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/merlin.card.json',
+  },
+  {
+    id: 'Chronos',
+    name: 'Chronos',
+    layer: 'Platform',
+    mission: 'Manage the schedule and queue.',
+    capabilities: [
+      'Scheduling',
+      'Queue Management',
+      'Process Orchestration',
+      'Timer/Cron',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/chronos.card.json',
+  },
+  {
+    id: 'Selene',
+    name: 'Selene',
+    layer: 'Platform',
+    mission: 'Observe and report.',
+    capabilities: [
+      'Metrics Collection',
+      'Logging',
+      'Monitoring',
+      'Health Check',
+      'Alerting',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/selene.card.json',
   },
 ];

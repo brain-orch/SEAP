@@ -6,12 +6,12 @@
  */
 
 /**
- * All 21 agents in the SEAP Pantheon.
+ * All 23 agents in the SEAP Pantheon.
  * PascalCase matches the blueprint naming convention.
  *
  * 7 primary agents: Odin, Heimdall, Cerberus, Daedalus, Cyclops, Talos, Griffin
- * 14 secondary agents: Janus, Mimir, Echo, Hermes, Hecate, Apollo, Morpheus,
- *   Nemesis, Vulcan, Phoenix, Iris, Themis, Tyr, Merlin
+ * 16 secondary agents: Janus, Mimir, Echo, Hermes, Hecate, Apollo, Morpheus,
+ *   Nemesis, Vulcan, Phoenix, Iris, Themis, Tyr, Merlin, Chronos, Selene
  */
 export type AgentId =
   | 'Odin'
@@ -34,7 +34,9 @@ export type AgentId =
   | 'Iris'
   | 'Themis'
   | 'Tyr'
-  | 'Merlin';
+  | 'Merlin'
+  | 'Chronos'
+  | 'Selene';
 
 /**
  * Message types flowing through the file-based bus.

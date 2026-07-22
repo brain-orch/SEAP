@@ -50,7 +50,7 @@ describe('Agent Registry', () => {
 
   // ---- Test 1: initRegistry creates files ----
 
-  it('initRegistry creates 17 card files + registry.json', () => {
+  it('initRegistry creates 19 card files + registry.json', () => {
     const index = initRegistry(workspace);
 
     // Registry index file exists
@@ -60,7 +60,7 @@ describe('Agent Registry', () => {
     // Registry index is valid JSON with correct structure
     expect(index.version).toBe('1.0');
     expect(index.updatedAt).toBeTruthy();
-    expect(Object.keys(index.agents)).toHaveLength(17);
+    expect(Object.keys(index.agents)).toHaveLength(19);
 
     // Each agent card file exists
     const agentNames = [
@@ -81,6 +81,8 @@ describe('Agent Registry', () => {
       'themis',
       'tyr',
       'merlin',
+      'chronos',
+      'selene',
     ];
 
     for (const name of agentNames) {

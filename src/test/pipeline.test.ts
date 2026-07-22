@@ -167,14 +167,14 @@ describe('processMessage', () => {
     expect(result.messageType).toBe('notification');
     expect(result.taskStatus).toBe('EXECUTING');
 
-    // All 17 agents should receive a routing message
+    // All 19 agents should receive a routing message
     const allAgents = listAgents();
-    expect(allAgents).toHaveLength(17);
+    expect(allAgents).toHaveLength(19);
 
     // Check that outbox has routing messages for each agent
     const outboxFiles = fs.readdirSync(workspace.outbox).filter((f) => f.endsWith('.json'));
-    // At least 17 routing messages (from broadcast)
-    expect(outboxFiles.length).toBeGreaterThanOrEqual(17);
+    // At least 19 routing messages (from broadcast)
+    expect(outboxFiles.length).toBeGreaterThanOrEqual(19);
 
     // Verify each agent was targeted
     const outboxMessages: SEAPMessage[] = outboxFiles.map((f) => {
@@ -378,11 +378,11 @@ describe('runPipeline', () => {
     expect(summary.processed).toBe(1);
     expect(summary.results[0].taskStatus).toBe('EXECUTING');
 
-    // All 17 agents should receive routing messages
+    // All 19 agents should receive routing messages
     const allAgents = listAgents();
-    expect(allAgents).toHaveLength(17);
+    expect(allAgents).toHaveLength(19);
 
     const outboxFiles = fs.readdirSync(workspace.outbox).filter((f) => f.endsWith('.json'));
-    expect(outboxFiles.length).toBeGreaterThanOrEqual(17);
+    expect(outboxFiles.length).toBeGreaterThanOrEqual(19);
   });
 });
