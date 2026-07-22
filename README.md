@@ -37,7 +37,7 @@ npm test
 
 ## Architecture
 
-See the full architecture in [SEAP_Master_Blueprint_v1.0.md](./SEAP_Master_Blueprint_v1.0.md).
+Full architecture documented in `SEAP_Master_Blueprint_v1.0.md` (design artifact, not included in repository).
 
 ### Layer Structure
 

@@ -9,3 +9,5 @@ dist/
 .env.*
 .opencode/goals/
 .temp-*
+# Non-production documentation / design artifacts
+SEAP_Master_Blueprint_v1.0.md
