@@ -5,7 +5,7 @@
 <!-- badge-placeholder: version -->
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 <!-- badge-placeholder: license -->
-![License](https://img.shields.io/badge/license-ISC-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-yellow)
 
 **Multi-agent ecosystem for autonomous software development — with human oversight.**
 
