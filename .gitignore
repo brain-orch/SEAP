@@ -8,3 +8,4 @@ dist/
 .env
 .env.*
 .opencode/goals/
+.temp-*
