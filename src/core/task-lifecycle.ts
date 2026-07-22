@@ -19,7 +19,12 @@ export type TaskStatus =
   | 'INDEXING'
   | 'PLANNING'
   | 'WAITING_FOR_APPROVAL'
+  | 'DISPATCHING'
   | 'EXECUTING'
+  | 'REVIEWING'
+  | 'TESTING'
+  | 'APPROVED'
+  | 'PATCHING'
   | 'ARCHIVED'
   | 'FAILED'
   | 'CANCELLED';
@@ -72,8 +77,13 @@ const VALID_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
   CREATED: ['INDEXING', 'CANCELLED'],
   INDEXING: ['PLANNING', 'FAILED'],
   PLANNING: ['WAITING_FOR_APPROVAL', 'FAILED'],
-  WAITING_FOR_APPROVAL: ['EXECUTING', 'PLANNING'],
-  EXECUTING: ['ARCHIVED', 'FAILED'],
+  WAITING_FOR_APPROVAL: ['EXECUTING', 'PLANNING', 'DISPATCHING'],
+  DISPATCHING: ['EXECUTING', 'FAILED'],
+  EXECUTING: ['ARCHIVED', 'FAILED', 'REVIEWING'],
+  REVIEWING: ['TESTING', 'PLANNING', 'FAILED'],
+  TESTING: ['APPROVED', 'PLANNING', 'FAILED'],
+  APPROVED: ['PATCHING', 'FAILED'],
+  PATCHING: ['ARCHIVED', 'PLANNING', 'FAILED'],
   ARCHIVED: [], // terminal
   FAILED: ['PLANNING', 'CANCELLED'],
   CANCELLED: [], // terminal
@@ -189,10 +199,25 @@ export function transitionTask(
     phase: toStatus,
   };
 
-  // When moving to EXECUTING, promote pending → active
-  if (toStatus === 'EXECUTING') {
+  // When moving to DISPATCHING, promote pending → active (like EXECUTING)
+  if (toStatus === 'DISPATCHING') {
     newState.active_agents = [...task.state.pending_agents];
     newState.pending_agents = [];
+  }
+
+  // When moving to EXECUTING, promote pending → active
+  if (toStatus === 'EXECUTING') {
+    if (task.state.pending_agents.length > 0) {
+      newState.active_agents = [...task.state.pending_agents];
+      newState.pending_agents = [];
+    } else {
+      newState.active_agents = [...task.state.active_agents];
+    }
+    newState.iteration_count = task.state.iteration_count + 1;
+  }
+
+  // When moving to APPROVED, keep active agents, increment iteration
+  if (toStatus === 'APPROVED') {
     newState.iteration_count = task.state.iteration_count + 1;
   }
 
@@ -201,9 +226,15 @@ export function transitionTask(
     newState.active_agents = [];
   }
 
+  // When moving to PATCHING, move active back to pending (clear active)
+  if (toStatus === 'PATCHING') {
+    newState.pending_agents = [...task.state.active_agents];
+    newState.active_agents = [];
+  }
+
   // When moving to FAILED, keep agents as-is (they'll be reassigned on retry)
   // When moving back to PLANNING (retry), move active back to pending
-  if (toStatus === 'PLANNING' && task.status === 'FAILED') {
+  if (toStatus === 'PLANNING' && task.state.active_agents.length > 0) {
     newState.pending_agents = [...task.state.active_agents];
     newState.active_agents = [];
   }

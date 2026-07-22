@@ -96,7 +96,7 @@ describe('ODIN CLI', () => {
 
     // Check agent cards were created
     const cardFiles = fs.readdirSync(ws.agentCards).filter((f) => f.endsWith('.card.json'));
-    expect(cardFiles.length).toBe(7);
+    expect(cardFiles.length).toBe(17);
 
     // Check registry index
     const indexPath = path.join(ws.root, 'agent-registry.json');
@@ -365,7 +365,7 @@ describe('ODIN CLI', () => {
     consoleSpy.mockClear();
     await main(wsArgs(testDir, 'agents'));
     const output = getLog(consoleSpy);
-    expect(output).toContain('Registered agents (7)');
+    expect(output).toContain('Registered agents (17)');
     expect(output).toContain('Odin');
     expect(output).toContain('Cyclops');
     expect(output).toContain('Governance');

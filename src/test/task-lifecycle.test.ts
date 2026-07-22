@@ -330,3 +330,368 @@ describe('PlanObject and StateObject storage', () => {
     expect(loaded.history[3].toStatus).toBe('EXECUTING');
   });
 });
+
+// ── New States Tests (11-state lifecycle) ──────────────────────────────────
+
+describe('New States: canTransition', () => {
+  it('allows WAITING_FOR_APPROVAL → DISPATCHING', () => {
+    expect(canTransition('WAITING_FOR_APPROVAL', 'DISPATCHING')).toBe(true);
+  });
+
+  it('allows DISPATCHING → EXECUTING', () => {
+    expect(canTransition('DISPATCHING', 'EXECUTING')).toBe(true);
+  });
+
+  it('allows DISPATCHING → FAILED', () => {
+    expect(canTransition('DISPATCHING', 'FAILED')).toBe(true);
+  });
+
+  it('allows EXECUTING → REVIEWING', () => {
+    expect(canTransition('EXECUTING', 'REVIEWING')).toBe(true);
+  });
+
+  it('allows REVIEWING → TESTING', () => {
+    expect(canTransition('REVIEWING', 'TESTING')).toBe(true);
+  });
+
+  it('allows REVIEWING → PLANNING (review fail → replan)', () => {
+    expect(canTransition('REVIEWING', 'PLANNING')).toBe(true);
+  });
+
+  it('allows REVIEWING → FAILED', () => {
+    expect(canTransition('REVIEWING', 'FAILED')).toBe(true);
+  });
+
+  it('allows TESTING → APPROVED', () => {
+    expect(canTransition('TESTING', 'APPROVED')).toBe(true);
+  });
+
+  it('allows TESTING → PLANNING (test fail → replan)', () => {
+    expect(canTransition('TESTING', 'PLANNING')).toBe(true);
+  });
+
+  it('allows TESTING → FAILED', () => {
+    expect(canTransition('TESTING', 'FAILED')).toBe(true);
+  });
+
+  it('allows APPROVED → PATCHING', () => {
+    expect(canTransition('APPROVED', 'PATCHING')).toBe(true);
+  });
+
+  it('allows APPROVED → FAILED', () => {
+    expect(canTransition('APPROVED', 'FAILED')).toBe(true);
+  });
+
+  it('allows PATCHING → ARCHIVED', () => {
+    expect(canTransition('PATCHING', 'ARCHIVED')).toBe(true);
+  });
+
+  it('allows PATCHING → PLANNING (patch fail → replan)', () => {
+    expect(canTransition('PATCHING', 'PLANNING')).toBe(true);
+  });
+
+  it('allows PATCHING → FAILED', () => {
+    expect(canTransition('PATCHING', 'FAILED')).toBe(true);
+  });
+
+  it('rejects DISPATCHING → ARCHIVED', () => {
+    expect(canTransition('DISPATCHING', 'ARCHIVED')).toBe(false);
+  });
+
+  it('rejects REVIEWING → ARCHIVED', () => {
+    expect(canTransition('REVIEWING', 'ARCHIVED')).toBe(false);
+  });
+
+  it('rejectS TESTING → ARCHIVED', () => {
+    expect(canTransition('TESTING', 'ARCHIVED')).toBe(false);
+  });
+
+  it('rejects APPROVED → ARCHIVED', () => {
+    expect(canTransition('APPROVED', 'ARCHIVED')).toBe(false);
+  });
+
+  it('rejects PATCHING → EXECUTING', () => {
+    expect(canTransition('PATCHING', 'EXECUTING')).toBe(false);
+  });
+
+  it('rejects CREATED → DISPATCHING', () => {
+    expect(canTransition('CREATED', 'DISPATCHING')).toBe(false);
+  });
+
+  it('rejectS CREATED → REVIEWING', () => {
+    expect(canTransition('CREATED', 'REVIEWING')).toBe(false);
+  });
+
+  it('rejectS CREATED → TESTING', () => {
+    expect(canTransition('CREATED', 'TESTING')).toBe(false);
+  });
+
+  it('rejects CREATED → APPROVED', () => {
+    expect(canTransition('CREATED', 'APPROVED')).toBe(false);
+  });
+
+  it('rejects CREATED → PATCHING', () => {
+    expect(canTransition('CREATED', 'PATCHING')).toBe(false);
+  });
+});
+
+describe('New States: transitionTask', () => {
+  it('FULL 11-STATE PATH: CREATED→INDEXING→PLANNING→WAITING_FOR_APPROVAL→DISPATCHING→EXECUTING→REVIEWING→TESTING→APPROVED→PATCHING→ARCHIVED', () => {
+    let task = createTask(makePlan());
+
+    // Step 1: CREATED → INDEXING
+    task = transitionTask(task, 'INDEXING', 'Start indexing');
+    expect(task.status).toBe('INDEXING');
+    expect(task.history).toHaveLength(1);
+
+    // Step 2: INDEXING → PLANNING
+    task = transitionTask(task, 'PLANNING', 'Indexing done');
+    expect(task.status).toBe('PLANNING');
+    expect(task.history).toHaveLength(2);
+
+    // Step 3: PLANNING → WAITING_FOR_APPROVAL
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'Plan ready');
+    expect(task.status).toBe('WAITING_FOR_APPROVAL');
+    expect(task.history).toHaveLength(3);
+
+    // Step 4: WAITING_FOR_APPROVAL → DISPATCHING
+    task = transitionTask(task, 'DISPATCHING', 'Approved, dispatching');
+    expect(task.status).toBe('DISPATCHING');
+    expect(task.history).toHaveLength(4);
+    // Agents promoted: pending → active
+    expect(task.state.active_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.pending_agents).toEqual([]);
+
+    // Step 5: DISPATCHING → EXECUTING
+    task = transitionTask(task, 'EXECUTING', 'Dispatch complete, executing');
+    expect(task.status).toBe('EXECUTING');
+    expect(task.history).toHaveLength(5);
+    expect(task.state.iteration_count).toBe(1);
+
+    // Step 6: EXECUTING → REVIEWING
+    task = transitionTask(task, 'REVIEWING', 'Execution done, reviewing');
+    expect(task.status).toBe('REVIEWING');
+    expect(task.history).toHaveLength(6);
+
+    // Step 7: REVIEWING → TESTING
+    task = transitionTask(task, 'TESTING', 'Review passed, testing');
+    expect(task.status).toBe('TESTING');
+    expect(task.history).toHaveLength(7);
+
+    // Step 8: TESTING → APPROVED
+    task = transitionTask(task, 'APPROVED', 'Tests passed');
+    expect(task.status).toBe('APPROVED');
+    expect(task.history).toHaveLength(8);
+    expect(task.state.iteration_count).toBe(2);
+
+    // Step 9: APPROVED → PATCHING
+    task = transitionTask(task, 'PATCHING', 'Approved, applying patch');
+    expect(task.status).toBe('PATCHING');
+    expect(task.history).toHaveLength(9);
+    // Agents moved back to pending (active → pending)
+    expect(task.state.pending_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.active_agents).toEqual([]);
+
+    // Step 10: PATCHING → ARCHIVED
+    task = transitionTask(task, 'ARCHIVED', 'Patch applied, task archived');
+    expect(task.status).toBe('ARCHIVED');
+    expect(task.history).toHaveLength(10);
+    expect(task.state.active_agents).toEqual([]);
+  });
+
+  it('DISPATCHING state: pending→active promotion', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'DISPATCHING', 'dispatch');
+
+    expect(task.state.active_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.pending_agents).toEqual([]);
+  });
+
+  it('REVIEWING state: keeps active agents', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'review');
+
+    expect(task.state.active_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.pending_agents).toEqual([]);
+  });
+
+  it('TESTING state: keeps active agents', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+    task = transitionTask(task, 'TESTING', 'test');
+
+    expect(task.state.active_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.pending_agents).toEqual([]);
+  });
+
+  it('APPROVED state: keeps active agents and increments iteration', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+    task = transitionTask(task, 'TESTING', 'go');
+    task = transitionTask(task, 'APPROVED', 'approved');
+
+    expect(task.state.active_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.iteration_count).toBe(2);
+  });
+
+  it('PATCHING state: active→pending, clears active', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+    task = transitionTask(task, 'TESTING', 'go');
+    task = transitionTask(task, 'APPROVED', 'go');
+    task = transitionTask(task, 'PATCHING', 'patch');
+
+    expect(task.state.pending_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.active_agents).toEqual([]);
+  });
+
+  it('REVIEWING → PLANNING (review fail → replan)', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'review');
+    task = transitionTask(task, 'PLANNING', 'Review failed, replanning');
+
+    expect(task.status).toBe('PLANNING');
+    expect(task.state.pending_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.active_agents).toEqual([]);
+  });
+
+  it('TESTING → PLANNING (test fail → replan)', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+    task = transitionTask(task, 'TESTING', 'test');
+    task = transitionTask(task, 'PLANNING', 'Tests failed, replanning');
+
+    expect(task.status).toBe('PLANNING');
+    expect(task.state.pending_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.active_agents).toEqual([]);
+  });
+
+  it('PATCHING → PLANNING (patch fail → replan)', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+    task = transitionTask(task, 'TESTING', 'go');
+    task = transitionTask(task, 'APPROVED', 'go');
+    task = transitionTask(task, 'PATCHING', 'go');
+    task = transitionTask(task, 'PLANNING', 'Patch failed, replanning');
+
+    expect(task.status).toBe('PLANNING');
+    expect(task.state.pending_agents).toEqual(['Cyclops', 'Talos']);
+    expect(task.state.active_agents).toEqual([]);
+  });
+
+  it('invalid: CREATED → DISPATCHING throws', () => {
+    const task = createTask(makePlan());
+    expect(() => transitionTask(task, 'DISPATCHING', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: CREATED → REVIEWING throws', () => {
+    const task = createTask(makePlan());
+    expect(() => transitionTask(task, 'REVIEWING', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: CREATED → TESTING throws', () => {
+    const task = createTask(makePlan());
+    expect(() => transitionTask(task, 'TESTING', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: CREATED → APPROVED throws', () => {
+    const task = createTask(makePlan());
+    expect(() => transitionTask(task, 'APPROVED', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: CREATED → PATCHING throws', () => {
+    const task = createTask(makePlan());
+    expect(() => transitionTask(task, 'PATCHING', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: DISPATCHING → ARCHIVED throws', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'DISPATCHING', 'go');
+
+    expect(() => transitionTask(task, 'ARCHIVED', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: REVIEWING → ARCHIVED throws', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+
+    expect(() => transitionTask(task, 'ARCHIVED', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: TESTING → ARCHIVED throws', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+    task = transitionTask(task, 'TESTING', 'go');
+
+    expect(() => transitionTask(task, 'ARCHIVED', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: APPROVED → ARCHIVED throws', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+    task = transitionTask(task, 'TESTING', 'go');
+    task = transitionTask(task, 'APPROVED', 'go');
+
+    expect(() => transitionTask(task, 'ARCHIVED', 'skip')).toThrow(SEAPError);
+  });
+
+  it('invalid: PATCHING → EXECUTING throws', () => {
+    let task = createTask(makePlan());
+    task = transitionTask(task, 'INDEXING', 'go');
+    task = transitionTask(task, 'PLANNING', 'go');
+    task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'go');
+    task = transitionTask(task, 'EXECUTING', 'go');
+    task = transitionTask(task, 'REVIEWING', 'go');
+    task = transitionTask(task, 'TESTING', 'go');
+    task = transitionTask(task, 'APPROVED', 'go');
+    task = transitionTask(task, 'PATCHING', 'go');
+
+    expect(() => transitionTask(task, 'EXECUTING', 'skip')).toThrow(SEAPError);
+  });
+});

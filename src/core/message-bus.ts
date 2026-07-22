@@ -40,7 +40,12 @@ export type TaskEvent =
   | 'INDEXING'
   | 'PLANNING'
   | 'WAITING_FOR_APPROVAL'
+  | 'DISPATCHING'
   | 'EXECUTING'
+  | 'REVIEWING'
+  | 'TESTING'
+  | 'APPROVED'
+  | 'PATCHING'
   | 'ARCHIVED'
   | 'FAILED'
   | 'CANCELLED';
@@ -51,6 +56,7 @@ export type TaskEvent =
 
 /** Allowed AgentId values for runtime validation. */
 const VALID_AGENT_IDS: ReadonlySet<string> = new Set([
+  // Primary agents
   'Odin',
   'Heimdall',
   'Cerberus',
@@ -58,6 +64,22 @@ const VALID_AGENT_IDS: ReadonlySet<string> = new Set([
   'Cyclops',
   'Talos',
   'Griffin',
+  // Secondary agents (implemented elsewhere)
+  'Janus',
+  'Mimir',
+  'Echo',
+  'Hermes',
+  // Secondary agents (new)
+  'Hecate',
+  'Apollo',
+  'Morpheus',
+  'Nemesis',
+  'Vulcan',
+  'Phoenix',
+  'Iris',
+  'Themis',
+  'Tyr',
+  'Merlin',
 ]);
 
 const VALID_MESSAGE_TYPES: ReadonlySet<string> = new Set([
@@ -79,7 +101,12 @@ const VALID_TASK_EVENTS: ReadonlySet<string> = new Set([
   'INDEXING',
   'PLANNING',
   'WAITING_FOR_APPROVAL',
+  'DISPATCHING',
   'EXECUTING',
+  'REVIEWING',
+  'TESTING',
+  'APPROVED',
+  'PATCHING',
   'ARCHIVED',
   'FAILED',
   'CANCELLED',

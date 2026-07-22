@@ -128,10 +128,10 @@ describe('MESSAGE_ROUTING', () => {
 describe('processMessage', () => {
   // ── Happy: coding-task → WAITING_FOR_APPROVAL, Cyclops gets routing msg ──
 
-  it('coding-task creates WAITING_FOR_APPROVAL task and routes to Cyclops', () => {
+  it('coding-task creates WAITING_FOR_APPROVAL task and routes to Cyclops', async () => {
     const msg = makeMessage({ type: 'coding-task' });
     const ctx: PipelineContext = { message: msg, workspace };
-    const result = processMessage(ctx);
+    const result = await processMessage(ctx);
 
     expect(result.success).toBe(true);
     expect(result.messageType).toBe('coding-task');
@@ -156,25 +156,25 @@ describe('processMessage', () => {
     expect(events).toContain('WAITING_FOR_APPROVAL');
   });
 
-  // ── Happy: notification → broadcast to all 7 agents ─────────────────────
+  // ── Happy: notification → broadcast to all 17 agents ────────────────────
 
-  it('notification broadcasts routing messages to all 7 agents', () => {
+  it('notification broadcasts routing messages to all 17 agents', async () => {
     const msg = makeMessage({ type: 'notification' });
     const ctx: PipelineContext = { message: msg, workspace };
-    const result = processMessage(ctx);
+    const result = await processMessage(ctx);
 
     expect(result.success).toBe(true);
     expect(result.messageType).toBe('notification');
     expect(result.taskStatus).toBe('EXECUTING');
 
-    // All 7 agents should receive a routing message
+    // All 17 agents should receive a routing message
     const allAgents = listAgents();
-    expect(allAgents).toHaveLength(7);
+    expect(allAgents).toHaveLength(17);
 
     // Check that outbox has routing messages for each agent
     const outboxFiles = fs.readdirSync(workspace.outbox).filter((f) => f.endsWith('.json'));
-    // At least 7 routing messages (from broadcast)
-    expect(outboxFiles.length).toBeGreaterThanOrEqual(7);
+    // At least 17 routing messages (from broadcast)
+    expect(outboxFiles.length).toBeGreaterThanOrEqual(17);
 
     // Verify each agent was targeted
     const outboxMessages: SEAPMessage[] = outboxFiles.map((f) => {
@@ -193,10 +193,10 @@ describe('processMessage', () => {
 
   // ── Happy: review-task → EXECUTING, Griffin gets message ─────────────────
 
-  it('review-task creates EXECUTING task and routes to Griffin', () => {
+  it('review-task creates EXECUTING task and routes to Griffin', async () => {
     const msg = makeMessage({ type: 'review-task' });
     const ctx: PipelineContext = { message: msg, workspace };
-    const result = processMessage(ctx);
+    const result = await processMessage(ctx);
 
     expect(result.success).toBe(true);
     expect(result.messageType).toBe('review-task');
@@ -215,10 +215,10 @@ describe('processMessage', () => {
 
   // ── Happy: analysis-task → EXECUTING, Daedalus gets message ─────────────
 
-  it('analysis-task creates EXECUTING task and routes to Daedalus', () => {
+  it('analysis-task creates EXECUTING task and routes to Daedalus', async () => {
     const msg = makeMessage({ type: 'analysis-task' });
     const ctx: PipelineContext = { message: msg, workspace };
-    const result = processMessage(ctx);
+    const result = await processMessage(ctx);
 
     expect(result.success).toBe(true);
     expect(result.messageType).toBe('analysis-task');
@@ -233,10 +233,10 @@ describe('processMessage', () => {
 
   // ── Happy: approval-request → hold-for-approval ─────────────────────────
 
-  it('approval-request creates WAITING_FOR_APPROVAL task routed to Odin', () => {
+  it('approval-request creates WAITING_FOR_APPROVAL task routed to Odin', async () => {
     const msg = makeMessage({ type: 'approval-request' });
     const ctx: PipelineContext = { message: msg, workspace };
-    const result = processMessage(ctx);
+    const result = await processMessage(ctx);
 
     expect(result.success).toBe(true);
     expect(result.messageType).toBe('approval-request');
@@ -250,7 +250,7 @@ describe('processMessage', () => {
 
   // ── Failure: unknown message type → error in summary ────────────────────
 
-  it('returns error result for unknown message type', () => {
+  it('returns error result for unknown message type', async () => {
     const rawMsg = {
       message_id: 'MSG-unknown01',
       task_id: 'TASK-UNKNOWN',
@@ -262,7 +262,7 @@ describe('processMessage', () => {
       timestamp: new Date().toISOString(),
     } as unknown as SEAPMessage;
     const ctx: PipelineContext = { message: rawMsg, workspace };
-    const result = processMessage(ctx);
+    const result = await processMessage(ctx);
 
     expect(result.success).toBe(false);
     expect(result.error).toContain('Unknown message type');
@@ -270,12 +270,12 @@ describe('processMessage', () => {
 
   // ── Failure: corrupted payload → error, continue ────────────────────────
 
-  it('returns error result for corrupted payload', () => {
+  it('returns error result for corrupted payload', async () => {
     const msg = makeMessage({
       payload: { corrupted: true, session_id: 12345 },
     });
     const ctx: PipelineContext = { message: msg, workspace };
-    const result = processMessage(ctx);
+    const result = await processMessage(ctx);
 
     // Pipeline handles corrupted payload gracefully
     // (extractPlanObject falls back to defaults, so this may succeed)
@@ -286,10 +286,10 @@ describe('processMessage', () => {
 
   // ── Edge: empty payload → creates task with default PlanObject ──────────
 
-  it('creates task with default PlanObject when payload is empty', () => {
+  it('creates task with default PlanObject when payload is empty', async () => {
     const msg = makeMessage({ payload: {} });
     const ctx: PipelineContext = { message: msg, workspace };
-    const result = processMessage(ctx);
+    const result = await processMessage(ctx);
 
     expect(result.success).toBe(true);
     expect(result.taskId).toMatch(/^SEAP-/);
@@ -305,7 +305,7 @@ describe('processMessage', () => {
 });
 
 describe('runPipeline', () => {
-  it('processes all messages in outbox and returns summary', () => {
+  it('processes all messages in outbox and returns summary', async () => {
     // Place 3 messages in outbox
     const msg1 = makeMessage({
       type: 'coding-task',
@@ -324,7 +324,7 @@ describe('runPipeline', () => {
     placeInOutbox(msg2);
     placeInOutbox(msg3);
 
-    const summary = runPipeline(workspace);
+    const summary = await runPipeline(workspace);
 
     expect(summary.total).toBe(3);
     expect(summary.processed).toBe(3);
@@ -337,8 +337,8 @@ describe('runPipeline', () => {
     }
   });
 
-  it('returns empty summary when outbox is empty', () => {
-    const summary = runPipeline(workspace);
+  it('returns empty summary when outbox is empty', async () => {
+    const summary = await runPipeline(workspace);
 
     expect(summary.total).toBe(0);
     expect(summary.processed).toBe(0);
@@ -346,7 +346,7 @@ describe('runPipeline', () => {
     expect(summary.results).toHaveLength(0);
   });
 
-  it('handles corrupted JSON files gracefully', () => {
+  it('handles corrupted JSON files gracefully', async () => {
     // Place a valid message and a corrupted file
     const validMsg = makeMessage({ type: 'notification', task_id: 'TASK-VALID' });
     placeInOutbox(validMsg);
@@ -355,7 +355,7 @@ describe('runPipeline', () => {
     const corruptedPath = path.join(workspace.outbox, 'MSG-corrupted.json');
     fs.writeFileSync(corruptedPath, '{ not valid json }', 'utf-8');
 
-    const summary = runPipeline(workspace);
+    const summary = await runPipeline(workspace);
 
     // Should process the valid message and error on the corrupted one
     expect(summary.total).toBe(2);
@@ -368,21 +368,21 @@ describe('runPipeline', () => {
     expect(errorResult!.error).toContain('Corrupted JSON');
   });
 
-  it('processes notification as broadcast to all agents', () => {
+  it('processes notification as broadcast to all agents', async () => {
     const msg = makeMessage({ type: 'notification', task_id: 'TASK-BROADCAST' });
     placeInOutbox(msg);
 
-    const summary = runPipeline(workspace);
+    const summary = await runPipeline(workspace);
 
     expect(summary.total).toBe(1);
     expect(summary.processed).toBe(1);
     expect(summary.results[0].taskStatus).toBe('EXECUTING');
 
-    // All 7 agents should receive routing messages
+    // All 17 agents should receive routing messages
     const allAgents = listAgents();
-    expect(allAgents).toHaveLength(7);
+    expect(allAgents).toHaveLength(17);
 
     const outboxFiles = fs.readdirSync(workspace.outbox).filter((f) => f.endsWith('.json'));
-    expect(outboxFiles.length).toBeGreaterThanOrEqual(7);
+    expect(outboxFiles.length).toBeGreaterThanOrEqual(17);
   });
 });

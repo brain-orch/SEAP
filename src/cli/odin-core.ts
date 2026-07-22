@@ -228,10 +228,10 @@ export function cmdDiscover(root: string, keyword: string): void {
   }
 }
 
-export function cmdProcess(root: string, watch: boolean): void {
+export async function cmdProcess(root: string, watch: boolean): Promise<void> {
   const workspace = getWorkspace(root);
-  const run = (): void => {
-    const report = processAll(workspace);
+  const run = async (): Promise<void> => {
+    const report = await processAll(workspace);
     const watchdogReport = runWatchdog(workspace);
     console.log('✓ Processing cycle complete');
     console.log(`  Tasks processed: ${report.totalProcessed}`);
@@ -249,7 +249,7 @@ export function cmdProcess(root: string, watch: boolean): void {
     }
   };
 
-  run();
+  await run();
 
   if (watch) {
     console.log('\nWatching... (press Ctrl+C to stop)');

@@ -166,7 +166,7 @@ export function checkHealth(workspace: WorkspacePaths): HealthStatus {
   // 1. Workspace root exists
   const workspaceExists = fs.existsSync(workspace.root);
 
-  // 2. Registry completeness: all 7 agent card files
+  // 2. Registry completeness: all agent card files
   let registryComplete = true;
   if (workspaceExists && fs.existsSync(workspace.agentCards)) {
     for (const agent of PRIMARY_AGENTS) {

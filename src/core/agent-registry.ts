@@ -11,7 +11,7 @@ import { PRIMARY_AGENTS } from './agent-cards.js';
 export interface AgentCard {
   id: AgentId;
   name: string;
-  layer: 'Governance' | 'Intelligence' | 'Analysis' | 'Execution';
+  layer: 'Governance' | 'Intelligence' | 'Analysis' | 'Execution' | 'Platform' | 'Knowledge';
   mission: string;
   capabilities: string[];
   activation: 'primary' | 'secondary' | 'on-demand';

@@ -3,7 +3,6 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as os from 'node:os';
 import { initWorkspace } from '../core/workspace.js';
-import type { WorkspacePaths } from '../core/workspace.js';
 import { initRegistry, resetRegistry } from '../core/agent-registry.js';
 
 // ---------------------------------------------------------------------------
@@ -72,7 +71,7 @@ describe('initWorkspace + initRegistry integration', () => {
 
   it('initRegistry creates 7 agent card files + agent-registry.json', () => {
     const workspace = initWorkspace(testDir);
-    const index = initRegistry(workspace);
+    initRegistry(workspace);
 
     // Registry index
     const indexPath = path.join(workspace.root, 'agent-registry.json');
@@ -81,7 +80,7 @@ describe('initWorkspace + initRegistry integration', () => {
     const parsed = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
     expect(parsed.version).toBe('1.0');
     expect(parsed.updatedAt).toBeTruthy();
-    expect(Object.keys(parsed.agents)).toHaveLength(7);
+    expect(Object.keys(parsed.agents)).toHaveLength(17);
 
     // Each agent card file
     const agentNames = ['odin', 'heimdall', 'cerberus', 'daedalus', 'cyclops', 'talos', 'griffin'];
@@ -102,7 +101,7 @@ describe('initWorkspace + initRegistry integration', () => {
   it('re-init is idempotent — no error on second call', () => {
     // First init
     const paths1 = initWorkspace(testDir);
-    const index1 = initRegistry(paths1);
+    initRegistry(paths1);
 
     // Second init — should not throw
     const paths2 = initWorkspace(testDir);
@@ -119,13 +118,13 @@ describe('initWorkspace + initRegistry integration', () => {
     expect(fs.existsSync(paths2.evidence)).toBe(true);
 
     // Agent count still 7
-    expect(Object.keys(index2.agents)).toHaveLength(7);
+    expect(Object.keys(index2.agents)).toHaveLength(17);
 
     // Registry JSON is valid
     const indexPath = path.join(paths2.root, 'agent-registry.json');
     const reloaded = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
     expect(reloaded.version).toBe('1.0');
-    expect(Object.keys(reloaded.agents)).toHaveLength(7);
+    expect(Object.keys(reloaded.agents)).toHaveLength(17);
   });
 
   it('odin.card.json is accessible at expected path', () => {

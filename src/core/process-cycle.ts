@@ -127,10 +127,10 @@ function releaseLock(lockPath: string): void {
  * @returns ProcessCycleResult with runtime and watchdog reports.
  * @throws {SEAPError} if lock cannot be acquired.
  */
-export function runProcessCycle(
+export async function runProcessCycle(
   workspace: WorkspacePaths,
   config?: ProcessCycleConfig,
-): ProcessCycleResult {
+): Promise<ProcessCycleResult> {
   const lockPath = path.join(workspace.root, LOCKFILE_NAME);
 
   // 1. Acquire lock
@@ -138,7 +138,7 @@ export function runProcessCycle(
 
   try {
     // 2. Run processAll (runtime)
-    const runtime = processAll(workspace);
+    const runtime = await processAll(workspace);
 
     // 3. Run runWatchdog
     const watchdog = runWatchdog(workspace, config?.watchdogConfig);

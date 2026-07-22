@@ -14,10 +14,15 @@
  *   odin task transition <id> <to> [reason]  # Manually transition a task
  *   odin message send <from> <to> <type>     # Send message between agents
  *   odin message inbox <agent>               # Read inbox for an agent
- *   odin help                          # Show available commands
+ *   odin git status                          # Git status
+ *   odin git commit <taskId> <message>       # SEAP-aware commit
+ *   odin git log [count]                     # Git log
+ *   odin git push [remote] [branch]          # Git push
+ *   odin git diff [target]                   # Git diff
+ *   odin help                                # Show available commands
  */
 
-import { resolveWorkspace } from './odin-helpers.js';
+import { resolveWorkspace, getWorkspace } from './odin-helpers.js';
 import {
   cmdHelp,
   cmdInit,
@@ -39,6 +44,7 @@ import {
   cmdEvents,
 } from './odin-core.js';
 import { cmdCodegraphHelp, cmdCodegraphScan, cmdCodegraphFind, cmdCodegraphDeps, cmdCodegraphCallers, cmdCodegraphRefs, cmdCodegraphImpact } from './odin-codegraph.js';
+import { gitStatus, gitPush, gitLog, gitDiff, seapCommit } from '../core/hermes-git.js';
 
 // ── Main Entry Point ─────────────────────────────────────────────────────
 
@@ -165,7 +171,7 @@ export async function main(args: string[]): Promise<void> {
 
       case 'process': {
         const hasWatch = args.includes('--watch');
-        cmdProcess(root, hasWatch);
+        await cmdProcess(root, hasWatch);
         break;
       }
 
@@ -227,6 +233,52 @@ export async function main(args: string[]): Promise<void> {
             throw new Error(`Unknown codegraph subcommand "${sub}". Run "odin codegraph" for available commands.`);
           }
           cmdCodegraphHelp();
+        }
+        break;
+      }
+
+      case 'git': {
+        const sub = rest[0];
+        if (sub === 'status') {
+          const status = gitStatus();
+          console.log(`Branch: ${status.branch}`);
+          console.log(`Clean: ${status.clean}`);
+          if (status.files.length > 0) {
+            console.log('Changed files:');
+            for (const f of status.files) {
+              console.log(`  ${f}`);
+            }
+          }
+        } else if (sub === 'commit') {
+          const taskId = rest[1];
+          const msg = rest.slice(2).join(' ');
+          if (!taskId || !msg) {
+            throw new Error('Usage: odin git commit <taskId> <message>');
+          }
+          const ws = getWorkspace(root);
+          const hash = seapCommit(taskId, msg, ws);
+          console.log(`Committed: ${hash}`);
+        } else if (sub === 'log') {
+          const count = rest[1] ? parseInt(rest[1], 10) : 10;
+          const commits = gitLog(count);
+          for (const c of commits) {
+            console.log(`${c.hash.slice(0, 8)} ${c.author} ${c.date} ${c.message}`);
+          }
+        } else if (sub === 'push') {
+          const remote = rest[1] || 'origin';
+          const branch = rest[2] || 'main';
+          const pushResult = gitPush(remote, branch);
+          if (typeof pushResult === 'string') {
+            console.log(pushResult);
+          } else {
+            console.log('Push successful');
+          }
+        } else if (sub === 'diff') {
+          const target = rest[1] || 'HEAD';
+          const diff = gitDiff(target);
+          console.log(diff);
+        } else {
+          throw new Error(`Unknown git subcommand "${sub ?? ''}". Use: status, commit, log, push, diff`);
         }
         break;
       }

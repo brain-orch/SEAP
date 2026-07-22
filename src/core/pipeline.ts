@@ -22,6 +22,7 @@ import {
 } from './task-lifecycle.js';
 import type { PlanObject, TaskStatus } from './task-lifecycle.js';
 import { listAgents } from './agent-registry.js';
+import { getHandler } from './agent-runtime.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -178,14 +179,14 @@ export function getPipelineConfig(messageType: MessageType): PipelineConfig {
  *
  * Steps:
  * 1. Create task from message payload.
- * 2. Transition task to WAITING_FOR_APPROVAL or EXECUTING.
+ * 2. Transition task through lifecycle states.
  * 3. Send routing message(s) to target agent(s).
  * 4. Log event.
  *
  * @param ctx — Pipeline context with message and workspace.
  * @returns ProcessResult describing the outcome.
  */
-export function processMessage(ctx: PipelineContext): ProcessResult {
+export async function processMessage(ctx: PipelineContext): Promise<ProcessResult> {
   const { message, workspace } = ctx;
 
   try {
@@ -196,19 +197,21 @@ export function processMessage(ctx: PipelineContext): ProcessResult {
     let task = createTask(plan);
 
     // Step 2: Transition through lifecycle to target status
-    // Valid transitions: CREATED → INDEXING → PLANNING → WAITING_FOR_APPROVAL → EXECUTING
+    // Valid transitions: CREATED → INDEXING → PLANNING → WAITING_FOR_APPROVAL → DISPATCHING → EXECUTING
     task = transitionTask(task, 'INDEXING', 'Pipeline: starting indexing');
     task = transitionTask(task, 'PLANNING', 'Pipeline: planning complete');
 
     // All messages pass through WAITING_FOR_APPROVAL (HITL gate).
-    // hold-for-approval strategy stays there; others proceed to EXECUTING.
+    // hold-for-approval strategy stays there; others proceed to DISPATCHING.
     task = transitionTask(task, 'WAITING_FOR_APPROVAL', 'Pipeline: approval gate');
 
     const shouldDispatch =
       config.strategy !== 'hold-for-approval' && !config.requiresApproval;
 
     if (shouldDispatch) {
-      task = transitionTask(task, 'EXECUTING', 'Pipeline: dispatching to agent');
+      // New flow: go through DISPATCHING before EXECUTING
+      task = transitionTask(task, 'DISPATCHING', 'Pipeline: dispatching to agent');
+      task = transitionTask(task, 'EXECUTING', 'Pipeline: starting execution');
     }
 
     const targetStatus: TaskStatus = shouldDispatch
@@ -218,15 +221,21 @@ export function processMessage(ctx: PipelineContext): ProcessResult {
     // Step 3: Persist task
     saveTask(workspace, task);
 
-    // Step 4: Send routing message(s)
+    // Step 4: Run handler or send routing message(s)
+    const handler = getHandler(config.targetAgent);
+    if (handler && shouldDispatch) {
+      const handlerResult = await handler(message, workspace);
+      logEvent(workspace, task.id, 'EXECUTING');
+      return handlerResult;
+    }
+
+    // No handler or not dispatching — fall back to routing messages
     if (config.strategy === 'broadcast') {
-      // Broadcast to ALL 7 agents
       const allAgents = listAgents();
       for (const agent of allAgents) {
         sendRoutingMessage(workspace, agent.id, task.id, message.type);
       }
     } else {
-      // Direct route to target agent
       sendRoutingMessage(workspace, config.targetAgent, task.id, message.type);
     }
 
@@ -261,7 +270,7 @@ export function processMessage(ctx: PipelineContext): ProcessResult {
  * @param workspace — Workspace paths (must have outbox/ directory).
  * @returns PipelineSummary with counts and per-message results.
  */
-export function runPipeline(workspace: WorkspacePaths): PipelineSummary {
+export async function runPipeline(workspace: WorkspacePaths): Promise<PipelineSummary> {
   const results: ProcessResult[] = [];
 
   // Scan outbox for .json files
@@ -307,7 +316,7 @@ export function runPipeline(workspace: WorkspacePaths): PipelineSummary {
       continue;
     }
 
-    const result = processMessage({ message, workspace });
+    const result = await processMessage({ message, workspace });
     results.push(result);
   }
 

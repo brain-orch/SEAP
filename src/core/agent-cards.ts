@@ -1,9 +1,12 @@
 import type { AgentCard } from './agent-registry.js';
 
 /**
- * Template data for the 7 primary agents in the SEAP Pantheon.
+ * Template data for the 21 agents in the SEAP Pantheon.
  * This array is the canonical source — initRegistry() writes each entry
  * as a JSON card file and builds the registry index from it.
+ *
+ * 7 primary agents + 14 secondary agents (10 new + JANUS/MIMIR/ECHO/HERMES
+ * which have separate module implementations).
  */
 export const PRIMARY_AGENTS: AgentCard[] = [
   {
@@ -108,5 +111,148 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'primary',
     cardPath: 'agent-cards/griffin.card.json',
+  },
+
+  // ── Secondary agents ───────────────────────────────────────────────────
+
+  {
+    id: 'Hecate',
+    name: 'Hecate',
+    layer: 'Intelligence',
+    mission: 'Research and gather external knowledge.',
+    capabilities: [
+      'External Research',
+      'Data Integration',
+      'Web Scraping',
+      'API Query',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/hecate.card.json',
+  },
+  {
+    id: 'Apollo',
+    name: 'Apollo',
+    layer: 'Intelligence',
+    mission: 'Predict outcomes and forecast trends.',
+    capabilities: [
+      'Predictive Analysis',
+      'Trend Forecasting',
+      'Risk Prediction',
+      'Performance Projection',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/apollo.card.json',
+  },
+  {
+    id: 'Morpheus',
+    name: 'Morpheus',
+    layer: 'Analysis',
+    mission: 'Simulate scenarios and sandbox analysis.',
+    capabilities: [
+      'Sandbox Analysis',
+      'What-If Simulation',
+      'Dependency Conflict Detection',
+      'Regression Impact',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/morpheus.card.json',
+  },
+  {
+    id: 'Nemesis',
+    name: 'Nemesis',
+    layer: 'Analysis',
+    mission: 'Identify risks and ensure compliance.',
+    capabilities: [
+      'Risk Assessment',
+      'Compliance Checking',
+      'Security Audit',
+      'Dependency Vulnerability',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/nemesis.card.json',
+  },
+  {
+    id: 'Vulcan',
+    name: 'Vulcan',
+    layer: 'Execution',
+    mission: 'Optimize performance and reduce resource usage.',
+    capabilities: [
+      'Performance Optimization',
+      'Memory Profiling',
+      'Bundle Analysis',
+      'Load Testing',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/vulcan.card.json',
+  },
+  {
+    id: 'Phoenix',
+    name: 'Phoenix',
+    layer: 'Platform',
+    mission: 'Recover from failures and self-heal.',
+    capabilities: [
+      'Failure Recovery',
+      'State Restoration',
+      'Auto-Retry',
+      'Health Restoration',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/phoenix.card.json',
+  },
+  {
+    id: 'Iris',
+    name: 'Iris',
+    layer: 'Knowledge',
+    mission: 'Review UX and interface quality.',
+    capabilities: [
+      'UX Review',
+      'Interface Audit',
+      'Accessibility Check',
+      'Consistency Analysis',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/iris.card.json',
+  },
+  {
+    id: 'Themis',
+    name: 'Themis',
+    layer: 'Governance',
+    mission: 'Enforce standards and policies.',
+    capabilities: [
+      'Standards Enforcement',
+      'Policy Checking',
+      'Convention Validation',
+      'Quality Gates',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/themis.card.json',
+  },
+  {
+    id: 'Tyr',
+    name: 'Tyr',
+    layer: 'Governance',
+    mission: 'Evaluate tradeoffs and make decisions.',
+    capabilities: [
+      'Tradeoff Analysis',
+      'Decision Support',
+      'Cost-Benefit Analysis',
+      'Alternative Evaluation',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/tyr.card.json',
+  },
+  {
+    id: 'Merlin',
+    name: 'Merlin',
+    layer: 'Governance',
+    mission: 'Plan the path forward.',
+    capabilities: [
+      'Long-Horizon Planning',
+      'Roadmap Generation',
+      'Milestone Tracking',
+      'Dependency Forecasting',
+    ],
+    activation: 'secondary',
+    cardPath: 'agent-cards/merlin.card.json',
   },
 ];

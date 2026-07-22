@@ -6,8 +6,12 @@
  */
 
 /**
- * The 7 primary agents in the SEAP Pantheon.
+ * All 21 agents in the SEAP Pantheon.
  * PascalCase matches the blueprint naming convention.
+ *
+ * 7 primary agents: Odin, Heimdall, Cerberus, Daedalus, Cyclops, Talos, Griffin
+ * 14 secondary agents: Janus, Mimir, Echo, Hermes, Hecate, Apollo, Morpheus,
+ *   Nemesis, Vulcan, Phoenix, Iris, Themis, Tyr, Merlin
  */
 export type AgentId =
   | 'Odin'
@@ -16,7 +20,21 @@ export type AgentId =
   | 'Daedalus'
   | 'Cyclops'
   | 'Talos'
-  | 'Griffin';
+  | 'Griffin'
+  | 'Janus'
+  | 'Mimir'
+  | 'Echo'
+  | 'Hermes'
+  | 'Hecate'
+  | 'Apollo'
+  | 'Morpheus'
+  | 'Nemesis'
+  | 'Vulcan'
+  | 'Phoenix'
+  | 'Iris'
+  | 'Themis'
+  | 'Tyr'
+  | 'Merlin';
 
 /**
  * Message types flowing through the file-based bus.
@@ -30,15 +48,25 @@ export type MessageType =
   | 'notification';
 
 /**
- * Task lifecycle states — 8 total (6 core + 2 terminal).
+ * Task lifecycle states — 13 total (11 core + 2 terminal).
  * Transitions are governed by the task-lifecycle state machine.
+ *
+ * Full lifecycle path:
+ *   CREATED → INDEXING → PLANNING → WAITING_FOR_APPROVAL →
+ *   DISPATCHING → EXECUTING → REVIEWING → TESTING →
+ *   APPROVED → PATCHING → ARCHIVED
  */
 export type TaskStatus =
   | 'CREATED'
   | 'INDEXING'
   | 'PLANNING'
   | 'WAITING_FOR_APPROVAL'
+  | 'DISPATCHING'
   | 'EXECUTING'
+  | 'REVIEWING'
+  | 'TESTING'
+  | 'APPROVED'
+  | 'PATCHING'
   | 'ARCHIVED'
   | 'FAILED'
   | 'CANCELLED';

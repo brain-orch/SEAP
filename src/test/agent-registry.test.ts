@@ -50,7 +50,7 @@ describe('Agent Registry', () => {
 
   // ---- Test 1: initRegistry creates files ----
 
-  it('initRegistry creates 7 card files + registry.json', () => {
+  it('initRegistry creates 17 card files + registry.json', () => {
     const index = initRegistry(workspace);
 
     // Registry index file exists
@@ -60,7 +60,7 @@ describe('Agent Registry', () => {
     // Registry index is valid JSON with correct structure
     expect(index.version).toBe('1.0');
     expect(index.updatedAt).toBeTruthy();
-    expect(Object.keys(index.agents)).toHaveLength(7);
+    expect(Object.keys(index.agents)).toHaveLength(17);
 
     // Each agent card file exists
     const agentNames = [
@@ -71,6 +71,16 @@ describe('Agent Registry', () => {
       'cyclops',
       'talos',
       'griffin',
+      'hecate',
+      'apollo',
+      'morpheus',
+      'nemesis',
+      'vulcan',
+      'phoenix',
+      'iris',
+      'themis',
+      'tyr',
+      'merlin',
     ];
 
     for (const name of agentNames) {
@@ -106,14 +116,14 @@ describe('Agent Registry', () => {
 
   // ---- Test 3: listAgents by layer ----
 
-  it('listAgents("Execution") returns Cyclops, Talos, Griffin', () => {
+  it('listAgents("Execution") returns Cyclops, Talos, Griffin, Vulcan', () => {
     initRegistry(workspace);
 
     const executionAgents = listAgents('Execution');
-    expect(executionAgents).toHaveLength(3);
+    expect(executionAgents).toHaveLength(4);
 
     const ids = executionAgents.map((a) => a.id).sort();
-    expect(ids).toEqual(['Cyclops', 'Griffin', 'Talos']);
+    expect(ids).toEqual(['Cyclops', 'Griffin', 'Talos', 'Vulcan']);
 
     // All should be Execution layer
     for (const agent of executionAgents) {
