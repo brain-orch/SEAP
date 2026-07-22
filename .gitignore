@@ -9,5 +9,13 @@ dist/
 .env.*
 .opencode/goals/
 .temp-*
+
 # Non-production documentation / design artifacts
 SEAP_Master_Blueprint_v1.0.md
+
+# Scratch / demo files
+override-demo.ts
+override-*
+
+# Design assets
+logo design/

@@ -42,7 +42,7 @@ Add this plugin to your OpenCode configuration (`~/.config/opencode/opencode.jso
       "seap": {
         "command": "tsx",
         "args": ["src/index.ts"],
-        "cwd": "D:\\PRIBADI\\SEAP\\opencode-seap-plugin",
+        "cwd": "./opencode-seap-plugin",
         "env": {}
       }
     }
@@ -59,7 +59,7 @@ Or use the compiled version:
       "seap": {
         "command": "node",
         "args": ["dist/index.js"],
-        "cwd": "D:\\PRIBADI\\SEAP\\opencode-seap-plugin",
+        "cwd": "./opencode-seap-plugin",
         "env": {}
       }
     }
@@ -189,4 +189,4 @@ All tools return structured JSON responses:
 
 ## License
 
-ISC
+MIT
