@@ -25,6 +25,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio';
 import * as z from 'zod/v4';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 // ── SEAP Core Type Imports (for type annotations only) ───────────────────
 
@@ -91,7 +92,12 @@ function getWorkspace(inputPath?: string): WorkspacePaths {
 
 const SEAP_CORE_PATH = path.resolve(import.meta.dirname, '../../src/core');
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 async function loadSeapCore() {
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  const coreImport = (mod: string) =>
+    import(pathToFileURL(path.join(SEAP_CORE_PATH, mod)).href);
+
   const [
     workspaceMod,
     taskLifecycleMod,
@@ -105,17 +111,17 @@ async function loadSeapCore() {
     codegraphRefsMod,
     agentRegistryMod,
   ] = await Promise.all([
-    import(path.join(SEAP_CORE_PATH, 'workspace.js')),
-    import(path.join(SEAP_CORE_PATH, 'task-lifecycle.js')),
-    import(path.join(SEAP_CORE_PATH, 'hitl-gate.js')),
-    import(path.join(SEAP_CORE_PATH, 'selene.js')),
-    import(path.join(SEAP_CORE_PATH, 'codegraph-scanner.js')),
-    import(path.join(SEAP_CORE_PATH, 'codegraph-search.js')),
-    import(path.join(SEAP_CORE_PATH, 'codegraph-deps.js')),
-    import(path.join(SEAP_CORE_PATH, 'codegraph-impact.js')),
-    import(path.join(SEAP_CORE_PATH, 'codegraph-callgraph.js')),
-    import(path.join(SEAP_CORE_PATH, 'codegraph-refs.js')),
-    import(path.join(SEAP_CORE_PATH, 'agent-registry.js')),
+    coreImport('workspace.js'),
+    coreImport('task-lifecycle.js'),
+    coreImport('hitl-gate.js'),
+    coreImport('selene.js'),
+    coreImport('codegraph-scanner.js'),
+    coreImport('codegraph-search.js'),
+    coreImport('codegraph-deps.js'),
+    coreImport('codegraph-impact.js'),
+    coreImport('codegraph-callgraph.js'),
+    coreImport('codegraph-refs.js'),
+    coreImport('agent-registry.js'),
   ]);
 
   return {

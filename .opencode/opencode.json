@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "seap": {
+      "command": ["npx", "--yes", "tsx", "opencode-seap-plugin/src/index.ts"],
+      "env": {},
+      "enabled": true,
+      "type": "local"
+    }
+  },
+  "instructions": [
+    "CLAUDE.md"
+  ]
+}

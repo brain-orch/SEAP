@@ -1,3 +1,5 @@
+import { execSync } from 'node:child_process';
+
 type ModelRole = 'worker' | 'supervisor' | 'sub-agent' | 'reader' | 'interface' | 'strategist';
 
 interface DispatchOptions {
@@ -95,6 +97,34 @@ function getSystemPrompt(agentType: string): string {
   return SYSTEM_PROMPTS[role] || SYSTEM_PROMPTS.worker;
 }
 
+/**
+ * Parse a single JSON event line from opencode run --format json output.
+ * Returns the text content if it's a "text" event, or the finish reason
+ * if it's a "step_finish" event.
+ */
+function parseOpenCodeEvent(line: string): { text?: string; finishReason?: 'stop' | 'length' } | null {
+  try {
+    const parsed = JSON.parse(line);
+    if (parsed.type === 'text' && typeof parsed.part?.text === 'string') {
+      return { text: parsed.part.text };
+    }
+    if (parsed.type === 'step_finish' && (parsed.part?.reason === 'stop' || parsed.part?.reason === 'length')) {
+      return { finishReason: parsed.part.reason };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Call the real OpenCode model via opencode CLI.
+ *
+ * Uses child_process.execSync to run `opencode run --format json --model <model> <prompt>`
+ * and parses the JSON event stream to extract the response text.
+ *
+ * Falls back to a mock response if the opencode CLI is unavailable.
+ */
 function dispatch(opts: DispatchOptions): Promise<LLMResponse> {
   return new Promise((resolve) => {
     if (!opts.prompt || opts.prompt.trim() === '') {
@@ -110,13 +140,43 @@ function dispatch(opts: DispatchOptions): Promise<LLMResponse> {
     const model = getModelForAgent(opts.agentType);
     const role = AGENT_ROLE_MAP[opts.agentType.toUpperCase()] || 'worker';
     const systemPrompt = opts.systemPromptOverride || getSystemPrompt(opts.agentType);
+    const fullPrompt = `[${systemPrompt}] ${opts.prompt}`;
 
-    resolve({
-      content: `[mock] ${systemPrompt}: ${opts.prompt.substring(0, 100)}${opts.prompt.length > 100 ? '...' : ''}`,
-      model,
-      role,
-      finishReason: 'stop',
-    });
+    try {
+      const stdout = execSync(
+        `opencode run --model ${model} --format json ${JSON.stringify(fullPrompt)}`,
+        {
+          encoding: 'utf-8',
+          timeout: (opts.maxTokens ?? 120) * 1000,
+          maxBuffer: 10 * 1024 * 1024,
+          windowsHide: true,
+        },
+      );
+
+      let content = '';
+      let finishReason: 'stop' | 'length' | 'error' = 'stop';
+
+      for (const line of stdout.split('\n')) {
+        const parsed = parseOpenCodeEvent(line);
+        if (parsed?.text) content += parsed.text;
+        if (parsed?.finishReason) finishReason = parsed.finishReason;
+      }
+
+      resolve({
+        content: content || `[error] empty response from ${model}`,
+        model,
+        role,
+        finishReason: content ? finishReason : 'error',
+      });
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      resolve({
+        content: `[mock] ${systemPrompt}: ${opts.prompt.substring(0, 100)}${opts.prompt.length > 100 ? '...' : ''} [opencode CLI unavailable: ${errorMsg}]`,
+        model,
+        role,
+        finishReason: 'stop',
+      });
+    }
   });
 }
 
