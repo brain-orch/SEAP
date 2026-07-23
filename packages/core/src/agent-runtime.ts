@@ -14,7 +14,7 @@ import type { WorkspacePaths } from './workspace.js';
 import type { SEAPMessage } from './message-bus.js';
 import { runPipeline } from './pipeline.js';
 import type { PipelineSummary, ProcessResult } from './pipeline.js';
-import { getModelForAgent, getSystemPrompt, dispatch } from './llm-router.js';
+import { getModelForAgent, getSystemPrompt, dispatch } from '../../llm/src/router.js';
 import { hookManager } from './hooks.js';
 import { reviewUI, reviewAccessibility, generateReport } from './iris-ux.js';
 import { research, fetchPage, synthesizeFindings } from './hecate-research.js';

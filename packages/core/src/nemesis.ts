@@ -9,7 +9,7 @@
  */
 
 import * as fs from 'node:fs';
-import { dispatch, getSystemPrompt } from './llm-router.js';
+import { dispatch, getSystemPrompt } from '../../llm/src/router.js';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 

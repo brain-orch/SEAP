@@ -62,8 +62,24 @@ export { SKIP_DIRS, stripExtension, sha256, readJsonFile, collectSourceFiles } f
 // ── CodeGraph (Unified API) ───
 export { runFullScan } from './codegraph.js';
 
+// ── Intent Gate ───
+export { classifyIntent } from './intent-gate.js';
+export type { IntentCategory, IntentResult } from './intent-gate.js';
+
+// ── Background Manager ───
+export { BackgroundManager } from './background-manager.js';
+export type { BgTask, BgTaskStatus } from './background-manager.js';
+
+// ── Memory System ───
+export { MemorySystem } from './memory.js';
+export type { MemoryEntry, MemoryType, MemoryScope } from './memory.js';
+
+// ── Filter Pipeline ───
+export { checkComments, checkRules, checkGoalAlignment } from './filter-pipeline.js';
+export type { FilterRule, FilterResult, GoalTodo } from './filter-pipeline.js';
+
 // ── LLM Router ───
-export { getModelForAgent, getSystemPrompt, dispatch, loadOverrideMap, resetOverrideMap } from './llm-router.js';
+export { getModelForAgent, getSystemPrompt, dispatch, loadOverrideMap, resetOverrideMap } from '../../llm/src/router.js';
 
 // ── Mimir Knowledge ───
 export { addKnowledge, searchKnowledge, getRelated, buildGraph, exportGraph, ingestFromCodegraph } from './mimir-knowledge.js';
@@ -139,3 +155,19 @@ export type {
   TaskTransitionPayload, AgentDispatchPayload, MessageReceivedPayload,
   ErrorPayload, SessionStartPayload, SessionEndPayload,
 } from './hooks.js';
+
+// ── Telemetry ───
+export { Telemetry } from './telemetry.js';
+export type { TelemetryEvent, TelemetryRecord } from './telemetry.js';
+
+// ── Skill MCP ───
+export { registerSkill, getSkill, listSkills, searchSkills, executeSkill } from './skill-mcp.js';
+export type { SkillDefinition } from './skill-mcp.js';
+
+// ── LSP Client ───
+export { LSPClient } from './lsp-client.js';
+export type { LSPDiagnostic, LSPConfig } from './lsp-client.js';
+
+// ── AST-Grep ───
+export { findPattern, replacePattern } from './ast-grep.js';
+export type { ASTPattern, ASTMatch } from './ast-grep.js';

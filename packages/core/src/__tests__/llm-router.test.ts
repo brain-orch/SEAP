@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getModelForAgent, getSystemPrompt, dispatch } from '../llm-router.js';
+import { getModelForAgent, getSystemPrompt, dispatch, resetOverrideMap } from '../../../llm/src/router.js';
 
 describe('getModelForAgent', () => {
   it('resolves known agents correctly', () => {
@@ -59,7 +59,7 @@ describe('SEAP_MODEL_MAP env var override', () => {
     });
 
     try {
-      const { resetOverrideMap } = await import('../llm-router.js');
+      const { resetOverrideMap } = await import('../../../llm/src/router.js');
       resetOverrideMap();
       const result = await dispatch({
         agentType: 'CYCLOPS',

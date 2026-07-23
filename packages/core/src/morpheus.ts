@@ -10,7 +10,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { dispatch, getSystemPrompt } from './llm-router.js';
+import { dispatch, getSystemPrompt } from '../../llm/src/router.js';
 import type { WorkspacePaths } from './workspace.js';
 
 // ── Types ───────────────────────────────────────────────────────────────────

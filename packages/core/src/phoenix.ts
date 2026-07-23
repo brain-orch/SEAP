@@ -8,7 +8,7 @@
  * @module
  */
 
-import { dispatch, getSystemPrompt } from './llm-router.js';
+import { dispatch, getSystemPrompt } from '../../llm/src/router.js';
 import type { WorkspacePaths } from './workspace.js';
 import { loadTask } from './task-lifecycle.js';
 

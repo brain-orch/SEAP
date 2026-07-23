@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/core",
+    "packages/llm",
+    "packages/squads"
   ],
   "scripts": {
     "dev": "tsx src/cli/odin.ts dev",

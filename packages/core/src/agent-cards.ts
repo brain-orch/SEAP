@@ -25,6 +25,8 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'primary',
     cardPath: 'agent-cards/odin.card.json',
+    preferredModel: 'opencode/claude-sonnet-4',
+    fallbackModels: ['opencode/gpt-4o', 'opencode/deepseek-v4'],
   },
   {
     id: 'Heimdall',
@@ -43,6 +45,8 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'primary',
     cardPath: 'agent-cards/heimdall.card.json',
+    preferredModel: 'opencode/gpt-4o',
+    fallbackModels: ['opencode/claude-sonnet-4', 'opencode/deepseek-v4'],
   },
   {
     id: 'Cerberus',
@@ -56,6 +60,8 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'primary',
     cardPath: 'agent-cards/cerberus.card.json',
+    preferredModel: 'opencode/claude-sonnet-4',
+    fallbackModels: ['opencode/deepseek-v4', 'opencode/deepseek-v4-flash'],
   },
   {
     id: 'Daedalus',
@@ -69,6 +75,8 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'primary',
     cardPath: 'agent-cards/daedalus.card.json',
+    preferredModel: 'opencode/deepseek-v4',
+    fallbackModels: ['opencode/gpt-4o', 'opencode/deepseek-v4-flash'],
   },
   {
     id: 'Cyclops',
@@ -83,6 +91,8 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'primary',
     cardPath: 'agent-cards/cyclops.card.json',
+    preferredModel: 'opencode/gpt-4o',
+    fallbackModels: ['opencode/deepseek-v4', 'opencode/claude-sonnet-4'],
   },
   {
     id: 'Talos',
@@ -97,6 +107,8 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'primary',
     cardPath: 'agent-cards/talos.card.json',
+    preferredModel: 'opencode/claude-sonnet-4',
+    fallbackModels: ['opencode/gpt-4o', 'opencode/deepseek-v4'],
   },
   {
     id: 'Griffin',
@@ -111,6 +123,8 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'primary',
     cardPath: 'agent-cards/griffin.card.json',
+    preferredModel: 'opencode/gpt-4o',
+    fallbackModels: ['opencode/claude-sonnet-4', 'opencode/deepseek-v4'],
   },
 
   // ── Secondary agents ───────────────────────────────────────────────────
@@ -128,6 +142,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/hecate.card.json',
+    preferredModel: 'opencode/deepseek-v4-flash',
   },
   {
     id: 'Apollo',
@@ -142,6 +157,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/apollo.card.json',
+    preferredModel: 'opencode/deepseek-v4-flash',
   },
   {
     id: 'Morpheus',
@@ -156,6 +172,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/morpheus.card.json',
+    preferredModel: 'opencode/deepseek-v4',
   },
   {
     id: 'Nemesis',
@@ -170,6 +187,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/nemesis.card.json',
+    preferredModel: 'opencode/deepseek-v4',
   },
   {
     id: 'Vulcan',
@@ -184,6 +202,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/vulcan.card.json',
+    preferredModel: 'opencode/deepseek-v4',
   },
   {
     id: 'Phoenix',
@@ -198,6 +217,8 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/phoenix.card.json',
+    preferredModel: 'opencode/deepseek-v4-flash',
+    fallbackModels: ['opencode/deepseek-v4'],
   },
   {
     id: 'Iris',
@@ -212,6 +233,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/iris.card.json',
+    preferredModel: 'opencode/deepseek-v4-flash',
   },
   {
     id: 'Themis',
@@ -226,6 +248,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/themis.card.json',
+    preferredModel: 'opencode/deepseek-v4',
   },
   {
     id: 'Tyr',
@@ -240,6 +263,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/tyr.card.json',
+    preferredModel: 'opencode/deepseek-v4',
   },
   {
     id: 'Merlin',
@@ -254,6 +278,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/merlin.card.json',
+    preferredModel: 'opencode/deepseek-v4',
   },
   {
     id: 'Chronos',
@@ -268,6 +293,7 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/chronos.card.json',
+    preferredModel: 'opencode/deepseek-v4-flash',
   },
   {
     id: 'Selene',
@@ -283,5 +309,6 @@ export const PRIMARY_AGENTS: AgentCard[] = [
     ],
     activation: 'secondary',
     cardPath: 'agent-cards/selene.card.json',
+    preferredModel: 'opencode/deepseek-v4-flash',
   },
 ];

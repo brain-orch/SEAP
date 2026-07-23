@@ -8,7 +8,7 @@
  * @module
  */
 
-import { dispatch, getSystemPrompt } from './llm-router.js';
+import { dispatch, getSystemPrompt } from '../../llm/src/router.js';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 

@@ -16,6 +16,8 @@ export interface AgentCard {
   capabilities: string[];
   activation: 'primary' | 'secondary' | 'on-demand';
   cardPath: string;
+  preferredModel?: string;
+  fallbackModels?: string[];
 }
 
 export interface AgentRegistryIndex {

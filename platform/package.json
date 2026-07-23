@@ -1,0 +1,16 @@
+{
+  "name": "@seap/platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run build:cli && npm run build:pkg",
+    "build:cli": "npx tsc -p tsconfig.cli.json",
+    "build:pkg": "npx pkg dist/cli/odin.js --targets node18-win-x64,node18-linux-x64,node18-macos-x64 --output bin/seap",
+    "package": "npm pack",
+    "clean": "rm -rf dist bin"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  }
+}
