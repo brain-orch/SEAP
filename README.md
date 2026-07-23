@@ -1,7 +1,7 @@
 # SEAP — Self-Evolving Agent Plugin
 
 <!-- badge-placeholder: test-status -->
-![Test Status](https://img.shields.io/badge/tests-557%20passing-brightgreen)
+![Test Status](https://img.shields.io/badge/tests-653%20passing-brightgreen)
 <!-- badge-placeholder: version -->
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 <!-- badge-placeholder: license -->

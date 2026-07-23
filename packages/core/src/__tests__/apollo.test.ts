@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { analyze, predictRisk, forecastTrend } from '../apollo.js';
 
 // Mock LLM router
-vi.mock('../../llm/src/router.js', () => ({
+vi.mock('../../../llm/src/router.js', () => ({
   getModelForAgent: vi.fn().mockReturnValue('mock-model'),
   getSystemPrompt: vi.fn().mockReturnValue('mock prompt'),
   dispatch: vi.fn().mockResolvedValue({

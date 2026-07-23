@@ -143,11 +143,12 @@ function dispatch(opts: DispatchOptions): Promise<LLMResponse> {
     const fullPrompt = `[${systemPrompt}] ${opts.prompt}`;
 
     try {
+      const timeout = (opts.maxTokens ?? (process.env.SEAP_DISPATCH_TIMEOUT ? Number(process.env.SEAP_DISPATCH_TIMEOUT) : 120)) * 1000;
       const stdout = execSync(
         `opencode run --model ${model} --format json ${JSON.stringify(fullPrompt)}`,
         {
           encoding: 'utf-8',
-          timeout: (opts.maxTokens ?? 120) * 1000,
+          timeout,
           maxBuffer: 10 * 1024 * 1024,
           windowsHide: true,
         },
