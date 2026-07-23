@@ -19,3 +19,9 @@ export interface SynthesisResult {
 }
 
 export type SquadPattern = 'fan-out' | 'stakeholder' | 'debate';
+
+export interface DebateRound {
+  agentId: string;
+  argument: string;
+  round: number;
+}

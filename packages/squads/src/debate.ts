@@ -1,10 +1,4 @@
-import type { SquadAgent, SynthesisResult } from './types.js';
-
-export interface DebateRound {
-  agentId: string;
-  argument: string;
-  round: number;
-}
+import type { SquadAgent, SynthesisResult, DebateRound } from './types.js';
 
 export async function debate(
   proAgent: SquadAgent,

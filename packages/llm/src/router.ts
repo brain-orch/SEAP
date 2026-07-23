@@ -1,8 +1,8 @@
 import { execSync } from 'node:child_process';
 
-type ModelRole = 'worker' | 'supervisor' | 'sub-agent' | 'reader' | 'interface' | 'strategist';
+export type ModelRole = 'worker' | 'supervisor' | 'sub-agent' | 'reader' | 'interface' | 'strategist';
 
-interface DispatchOptions {
+export interface DispatchOptions {
   agentType: string;
   prompt: string;
   systemPromptOverride?: string;
@@ -10,7 +10,7 @@ interface DispatchOptions {
   maxTokens?: number;
 }
 
-interface LLMResponse {
+export interface LLMResponse {
   content: string;
   model: string;
   role: ModelRole;

@@ -33,25 +33,25 @@ export function SeapConfigSchema() {
     agents: z.object({
       maxConcurrency: z.number().min(1).max(100).default(5),
       defaultTimeout: z.number().min(1000).max(300000).default(30000),
-    }).default({}),
+    }).default({} as never),
     hooks: z.object({
       enabled: z.boolean().default(true),
-    }).default({}),
+    }).default({} as never),
     llm: z.object({
       provider: z.string().default('opencode'),
       model: z.string().default('default'),
       fallbacks: z.array(z.string()).default([]),
-    }).default({}),
+    }).default({} as never),
     squads: z.object({
       maxMembers: z.number().min(1).max(100).default(10),
       defaultStrategy: z.enum(['fan-out', 'stakeholder', 'debate']).default('fan-out'),
-    }).default({}),
+    }).default({} as never),
     telemetry: z.object({
       enabled: z.boolean().default(false),
       level: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
-    }).default({}),
+    }).default({} as never),
     plugins: z.object({
       allowedSources: z.array(z.string()).default(['local']),
-    }).default({}),
+    }).default({} as never),
   }).passthrough();
 }

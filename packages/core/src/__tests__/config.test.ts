@@ -104,9 +104,9 @@ describe('Config Pipeline', () => {
   it('should handle migration with nested keys', () => {
     const config = { agents: { oldTimeout: 5000 } };
     const migration = createMigration('1.0.0', '1.1.0', { 'agents.defaultTimeout': 30000 });
-    const result = migrateConfig(config, [migration]);
-    expect(result.agents.oldTimeout).toBe(5000);
-    expect(result.agents.defaultTimeout).toBe(30000);
+    const result: Record<string, unknown> = migrateConfig(config, [migration]);
+    expect((result.agents as Record<string, unknown>).oldTimeout).toBe(5000);
+    expect((result.agents as Record<string, unknown>).defaultTimeout).toBe(30000);
   });
 
   it('should handle null values in migration (delete key)', () => {

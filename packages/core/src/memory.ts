@@ -58,7 +58,11 @@ export class MemorySystem {
   }
 
   recent(limit = 10): MemoryEntry[] {
-    return [...this.entries].sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
+    return this.entries
+      .map((entry, index) => ({ entry, index }))
+      .sort((a, b) => b.entry.createdAt - a.entry.createdAt || b.index - a.index)
+      .slice(0, limit)
+      .map(({ entry }) => entry);
   }
 
   filterByType(type: MemoryType): MemoryEntry[] {

@@ -6,6 +6,6 @@
     "composite": true,
     "noEmit": false
   },
-  "include": ["src/**/*", "../../src/cli/**/*", "../../src/types/**/*"],
+  "include": ["src/**/*", "../llm/src/**/*", "../squads/src/**/*"],
   "exclude": ["node_modules", "dist"]
 }

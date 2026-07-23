@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { analyzeTradeoffs, costBenefitAnalysis, evaluateAlternatives } from '../tyr.js';
 
 // Mock LLM router
-vi.mock('../llm-router.js', () => ({
+vi.mock('../../llm/src/router.js', () => ({
   getModelForAgent: vi.fn().mockReturnValue('mock-model'),
   getSystemPrompt: vi.fn().mockReturnValue('mock prompt'),
   dispatch: vi.fn().mockResolvedValue({
@@ -66,7 +66,7 @@ describe('TYR Decision Support Agent', () => {
   describe('costBenefitAnalysis', () => {
     it('returns cost-benefit analysis', async () => {
       const mockCBA = { costs: [], benefits: [], netValue: 'positive', roi: '150%', summary: 'Good investment' };
-      vi.mocked(await import('../llm-router.js')).dispatch
+      vi.mocked(await import('../../llm/src/router.js')).dispatch
         .mockResolvedValueOnce({
           content: JSON.stringify(mockCBA),
           model: '',

@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import { profilePerformance, analyzeBundle, suggestOptimizations } from '../vulcan.js';
 
 // Mock LLM router
-vi.mock('../llm-router.js', () => ({
+vi.mock('../../llm/src/router.js', () => ({
   getModelForAgent: vi.fn().mockReturnValue('mock-model'),
   getSystemPrompt: vi.fn().mockReturnValue('mock prompt'),
   dispatch: vi.fn().mockResolvedValue({
@@ -94,7 +94,7 @@ describe('VULCAN Performance Optimization Agent', () => {
 
     it('returns empty array for LLM failures', async () => {
       // Override mock for this test
-      vi.mocked(await import('../llm-router.js')).dispatch
+      vi.mocked(await import('../../llm/src/router.js')).dispatch
         .mockResolvedValueOnce({
           content: '',
           model: '',
