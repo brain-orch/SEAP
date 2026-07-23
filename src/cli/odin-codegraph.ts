@@ -8,12 +8,12 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as crypto from 'node:crypto';
-import { scanProject } from '../core/codegraph-scanner.js';
-import { buildProjectDeps } from '../core/codegraph-deps.js';
-import { buildProjectCallGraph } from '../core/codegraph-callgraph.js';
-import { buildProjectRefs } from '../core/codegraph-refs.js';
-import { analyzeFileImpact } from '../core/codegraph-impact.js';
-import { searchSymbols } from '../core/codegraph-search.js';
+import { scanProject } from '../../packages/core/src/codegraph-scanner.js';
+import { buildProjectDeps } from '../../packages/core/src/codegraph-deps.js';
+import { buildProjectCallGraph } from '../../packages/core/src/codegraph-callgraph.js';
+import { buildProjectRefs } from '../../packages/core/src/codegraph-refs.js';
+import { analyzeFileImpact } from '../../packages/core/src/codegraph-impact.js';
+import { searchSymbols } from '../../packages/core/src/codegraph-search.js';
 import { getWorkspace } from './odin-helpers.js';
 
 // ── Codegraph Command ──────────────────────────────────────────────────

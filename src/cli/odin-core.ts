@@ -6,8 +6,8 @@
  */
 
 
-import { initWorkspace } from '../core/workspace.js';
-import { initRegistry, listAgents, discoverCapability } from '../core/agent-registry.js';
+import { initWorkspace } from '../../packages/core/src/workspace.js';
+import { initRegistry, listAgents, discoverCapability } from '../../packages/core/src/agent-registry.js';
 import {
   createTask,
   transitionTask,
@@ -15,17 +15,17 @@ import {
   loadTask,
   listTasks,
   type PlanObject,
-} from '../core/task-lifecycle.js';
+} from '../../packages/core/src/task-lifecycle.js';
 import {
   createMessage,
   sendMessage,
   readInbox,
-} from '../core/message-bus.js';
-import type { AgentId } from '../types/index.js';
-import { processAll } from '../core/agent-runtime.js';
-import { runWatchdog } from '../core/watchdog.js';
-import { approveTask, rejectTask } from '../core/hitl-gate.js';
-import { collectMetrics, checkHealth, getTaskEvents } from '../core/selene.js';
+} from '../../packages/core/src/message-bus.js';
+import type { AgentId } from '../../packages/core/src/types/index.js';
+import { processAll } from '../../packages/core/src/agent-runtime.js';
+import { runWatchdog } from '../../packages/core/src/watchdog.js';
+import { approveTask, rejectTask } from '../../packages/core/src/hitl-gate.js';
+import { collectMetrics, checkHealth, getTaskEvents } from '../../packages/core/src/selene.js';
 import { randomId, getWorkspace, asAgentId, asMessageType, asTaskStatus, savePlan, listPlanFiles } from './odin-helpers.js';
 
 // ── Command Handlers ─────────────────────────────────────────────────────

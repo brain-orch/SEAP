@@ -1,0 +1,27 @@
+{
+  "name": "@seap/plugin",
+  "version": "1.0.0",
+  "description": "OpenCode MCP Plugin exposing SEAP core tools as MCP server",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsx src/index.ts",
+    "test": "vitest run",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@seap/core": "*",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "tsx": "^4.23.1",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  },
+  "keywords": ["mcp", "seap", "opencode", "plugin"],
+  "license": "MIT"
+}

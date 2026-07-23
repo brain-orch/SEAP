@@ -44,7 +44,7 @@ import {
   cmdEvents,
 } from './odin-core.js';
 import { cmdCodegraphHelp, cmdCodegraphScan, cmdCodegraphFind, cmdCodegraphDeps, cmdCodegraphCallers, cmdCodegraphRefs, cmdCodegraphImpact } from './odin-codegraph.js';
-import { gitStatus, gitPush, gitLog, gitDiff, seapCommit } from '../core/hermes-git.js';
+import { gitStatus, gitPush, gitLog, gitDiff, seapCommit } from '../../packages/core/src/hermes-git.js';
 
 // ── Main Entry Point ─────────────────────────────────────────────────────
 

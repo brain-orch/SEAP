@@ -6,9 +6,9 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { WorkspacePaths } from '../core/workspace.js';
-import { type PlanObject, type TaskStatus } from '../core/task-lifecycle.js';
-import type { AgentId, MessageType } from '../types/index.js';
+import type { WorkspacePaths } from '../../packages/core/src/workspace.js';
+import { type PlanObject, type TaskStatus } from '../../packages/core/src/task-lifecycle.js';
+import type { AgentId, MessageType } from '../../packages/core/src/types/index.js';
 
 // ── Constants ────────────────────────────────────────────────────────────
 

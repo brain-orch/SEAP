@@ -1,17 +1,16 @@
 {
   "name": "seap",
   "version": "1.0.0",
-  "description": "SEAP - Self-Evolving Agent Plugin",
-  "main": "dist/index.js",
+  "private": true,
   "type": "module",
-  "bin": {
-    "odin": "tsx src/cli/odin.ts"
-  },
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "tsx src/index.ts",
-    "build": "tsc",
-    "test": "vitest run",
-    "lint": "eslint src/",
+    "dev": "tsx src/cli/odin.ts dev",
+    "build": "tsc -b",
+    "test": "npm -w packages/core test",
+    "lint": "npm -w packages/core lint",
     "odin": "tsx src/cli/odin.ts"
   },
   "keywords": [],
